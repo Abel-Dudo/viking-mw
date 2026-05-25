@@ -1,0 +1,15 @@
+# 凭证文件 - 不入仓
+.env
+
+# SQLite 数据
+data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+
+# 编辑器
+.vscode/
+.idea/

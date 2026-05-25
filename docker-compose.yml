@@ -1,0 +1,31 @@
+services:
+  viking-mw:
+    build: .
+    image: viking-mw:0.1.0
+    container_name: viking-mw
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9180:9180"   # 仅本机暴露
+    networks:
+      - openviking_net
+    volumes:
+      - ./data:/data
+    env_file:
+      - .env
+    environment:
+      # docker-compose env 覆盖 .env 中可能写错的容器内访问地址
+      - VIKING_MW_DB=/data/cache.db
+      - OPENVIKING_URL=http://openviking:1933
+      - REFINER_BACKEND=http://host.docker.internal:8317
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:9180/health',timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+networks:
+  openviking_net:
+    external: true
